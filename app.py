@@ -1,13 +1,12 @@
 from pathlib import Path
-import json
 import streamlit as st
 
 from nyc_legistar_pipeline import load_pipeline, build_final_answer
 
-DRIVE_DIR = Path("/content/drive/MyDrive/nyc_legistar_text")
-FAISS_PATH = DRIVE_DIR / "nyc_legistar_faiss.index"
-META_PATH = DRIVE_DIR / "nyc_legistar_chunk_metadata.pkl"
-LAST_QUERY_PATH = DRIVE_DIR / "last_streamlit_query.json"
+BASE_DIR = Path(__file__).parent
+DATA_DIR = BASE_DIR / "data"
+FAISS_PATH = DATA_DIR / "nyc_legistar_faiss.index"
+META_PATH = DATA_DIR / "nyc_legistar_chunk_metadata.pkl"
 
 st.set_page_config(
     page_title="NYC Legislative RAG Assistant",
@@ -87,9 +86,6 @@ if run_clicked:
     st.session_state.query = query
 
 if st.session_state.query:
-    with open(LAST_QUERY_PATH, "w", encoding="utf-8") as f:
-        json.dump({"query": st.session_state.query}, f)
-
     answer, results = build_final_answer(
         st.session_state.query,
         index=index,
